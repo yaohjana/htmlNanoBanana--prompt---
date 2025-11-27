@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 繪圖頂級提示詞產生器 (Nano Banana Pro Template)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            margin: 20px 0;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            gap: 8px;
+            margin-bottom: 30px;
+            background: #f0f0f0;
+            padding: 6px;
+            border-radius: 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tab-navigation::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .required::after {
+            content: ' *';
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        input[type="text"]:hover,
+        input[type="number"]:hover,
+        select:hover,
+        textarea:hover {
+            border-color: #b0b8ea;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23667eea' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-size: 15px;
+        }
+
+        .color-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="color"] {
+            width: 60px;
+            height: 48px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="color"]:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .color-input-group input[type="text"] {
+            flex: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-group:hover {
+            border-color: #b0b8ea;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            letter-spacing: 0.5px;
+            margin-top: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.5);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .output-container {
+            margin-top: 30px;
+            padding: 24px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            border: 2px solid #e0e0e0;
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .output-container.show {
+            display: block;
+        }
+
+        .output-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .output-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .copy-btn {
+            margin-top: 12px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            background: #fff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #667eea;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+                margin-bottom: 24px;
+            }
+
+            .tab-btn {
+                min-width: 120px;
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+
+            .section-title {
+                font-size: 16px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group {
+                margin-bottom: 18px;
+            }
+
+            label {
+                font-size: 13px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            select,
+            textarea {
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+
+            .generate-btn {
+                padding: 16px;
+                font-size: 16px;
+            }
+
+            .output-text {
+                font-size: 14px;
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .tab-btn {
+                min-width: 100px;
+                font-size: 12px;
+            }
+
+            .color-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            input[type="color"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚀 AI 繪圖頂級提示詞產生器<br>(Nano Banana Pro Template)</h1>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('basics')">📋 基礎設定</button>
+            <button class="tab-btn" onclick="switchTab('style')">🎨 風格質感</button>
+            <button class="tab-btn" onclick="switchTab('character')">👥 角色場景</button>
+            <button class="tab-btn" onclick="switchTab('advanced')">⚙️ 進階選項</button>
+        </div>
+
+        <form id="promptForm">
+            <!-- Tab 1: Basics -->
+            <div id="tab-basics" class="tab-content active">
+                <div class="form-section">
+                    <div class="section-title">📸 核心元素</div>
+
+                    <div class="form-group">
+                        <label for="subject" class="required">【主題】The Subject</label>
+                        <input type="text" id="subject" placeholder="輸入核心主體，例如：一隻可愛的貓咪、未來城市、神秘森林">
+                        <div class="hint">請描述您想要生成的核心主體</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="composition">【構圖】Composition</label>
+                            <select id="composition">
+                                <option value="">請選擇構圖</option>
+                                <option value="特寫">特寫 Close-up</option>
+                                <option value="中景">中景 Medium Shot</option>
+                                <option value="全景">全景 Full Shot</option>
+                                <option value="俯視">俯視 Bird's Eye View</option>
+                                <option value="仰視">仰視 Worm's Eye View</option>
+                                <option value="低角度">低角度 Low Angle</option>
+                                <option value="平視">平視 Eye Level</option>
+                                <option value="對角線">對角線構圖 Diagonal</option>
+                                <option value="三分法">三分法 Rule of Thirds</option>
+                                <option value="中央構圖">中央構圖 Centered</option>
+                                <option value="框架構圖">框架構圖 Framing</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ratio">【畫面比例】Aspect Ratio</label>
+                            <select id="ratio">
+                                <option value="">請選擇畫面比例</option>
+                                <option value="1:1">1:1 正方形 (Instagram)</option>
+                                <option value="4:5">4:5 直式 (Instagram Post)</option>
+                                <option value="9:16">9:16 直式 (Story/Reels)</option>
+                                <option value="16:9">16:9 橫式 (YouTube)</option>
+                                <option value="21:9">21:9 超寬螢幕</option>
+                                <option value="3:4">3:4 經典直式</option>
+                                <option value="4:3">4:3 經典橫式</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">📷 鏡頭與光線</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="lens">【鏡頭類型】Lens Type</label>
+                            <select id="lens">
+                                <option value="">請選擇鏡頭</option>
+                                <option value="微距">微距 Macro</option>
+                                <option value="16mm超廣角">16mm 超廣角</option>
+                                <option value="24mm廣角">24mm 廣角</option>
+                                <option value="35mm">35mm 標準</option>
+                                <option value="50mm">50mm 標準</option>
+                                <option value="85mm">85mm 人像</option>
+                                <option value="100mm">100mm 中長焦</option>
+                                <option value="200mm長焦">200mm 長焦</option>
+                                <option value="魚眼">魚眼 Fisheye</option>
+                                <option value="移軸">移軸 Tilt-Shift</option>
+                                <option value="淺景深">淺景深 Shallow DOF</option>
+                                <option value="深景深">深景深 Deep DOF</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lighting">【光線效果】Lighting</label>
+                            <select id="lighting">
+                                <option value="">請選擇光線</option>
+                                <option value="柔光">柔光 Soft Light</option>
+                                <option value="逆光">逆光 Backlight</option>
+                                <option value="側光">側光 Side Light</option>
+                                <option value="頂光">頂光 Top Light</option>
+                                <option value="底光">底光 Bottom Light</option>
+                                <option value="環境光">環境光 Ambient Light</option>
+                                <option value="自然光">自然光 Natural Light</option>
+                                <option value="金色時刻">金色時刻 Golden Hour</option>
+                                <option value="藍調時刻">藍調時刻 Blue Hour</option>
+                                <option value="霓虹燈">霓虹燈 Neon Light</option>
+                                <option value="工作室燈光">工作室燈光 Studio Light</option>
+                                <option value="戲劇性光線">戲劇性光線 Dramatic Light</option>
+                                <option value="散射光">散射光 Diffused Light</option>
+                                <option value="硬光">硬光 Hard Light</option>
+                                <option value="邊緣光">邊緣光 Rim Light</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">🎯 輸出設定</div>
+
+                    <div class="form-group">
+                        <label for="resolution">【解析度】Resolution</label>
+                        <select id="resolution">
+                            <option value="">標準解析度</option>
+                            <option value="高解析度">高解析度 HD</option>
+                            <option value="4K">4K Ultra HD</option>
+                            <option value="8K">8K Ultra HD</option>
+                            <option value="印刷級">印刷級 Print Quality</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Style & Texture -->
+            <div id="tab-style" class="tab-content">
+                <div class="form-section">
+                    <div class="section-title">🎨 藝術風格</div>
+
+                    <div class="form-group">
+                        <label for="style">【風格】Art Style</label>
+                        <select id="style">
+                            <option value="">請選擇風格</option>
+                            <option value="寫實攝影">寫實攝影 Photo Realistic</option>
+                            <option value="超寫實">超寫實 Hyper Realistic</option>
+                            <option value="皮克斯3D">皮克斯 3D Pixar Style</option>
+                            <option value="手繪水彩">手繪水彩 Watercolor</option>
+                            <option value="油畫">油畫 Oil Painting</option>
+                            <option value="插畫風">插畫風 Illustration</option>
+                            <option value="扁平化">扁平化 Flat Design</option>
+                            <option value="賽博龐克">賽博龐克 Cyberpunk</option>
+                            <option value="蒸氣波">蒸氣波 Vaporwave</option>
+                            <option value="復古">復古 Vintage</option>
+                            <option value="極簡">極簡 Minimalist</option>
+                            <option value="抽象">抽象 Abstract</option>
+                            <option value="漫畫">漫畫 Comic</option>
+                            <option value="動漫">動漫 Anime</option>
+                            <option value="哥德風">哥德風 Gothic</option>
+                            <option value="未來科技">未來科技 Futuristic</option>
+                            <option value="自然寫意">自然寫意 Naturalistic</option>
+                            <option value="低多邊形">低多邊形 Low Poly</option>
+                            <option value="等角投影">等角投影 Isometric</option>
+                            <option value="雙重曝光">雙重曝光 Double Exposure</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="atmosphere">【整體氛圍】Atmosphere</label>
+                        <select id="atmosphere">
+                            <option value="">請選擇氛圍</option>
+                            <option value="溫馨">溫馨 Warm</option>
+                            <option value="神秘">神秘 Mysterious</option>
+                            <option value="科技感">科技感 Tech</option>
+                            <option value="夢幻">夢幻 Dreamy</option>
+                            <option value="黑暗">黑暗 Dark</option>
+                            <option value="明亮">明亮 Bright</option>
+                            <option value="浪漫">浪漫 Romantic</option>
+                            <option value="史詩">史詩 Epic</option>
+                            <option value="寧靜">寧靜 Peaceful</option>
+                            <option value="緊張">緊張 Tense</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">🪨 質感與材質</div>
+
+                    <div class="form-group">
+                        <label for="texture">【質感材質】Texture/Material</label>
+                        <select id="texture">
+                            <option value="">請選擇材質</option>
+                            <option value="霧面">霧面 Matte</option>
+                            <option value="光滑">光滑 Smooth</option>
+                            <option value="金屬">金屬 Metallic</option>
+                            <option value="玻璃">玻璃 Glass</option>
+                            <option value="陶瓷">陶瓷 Ceramic</option>
+                            <option value="木質">木質 Wood</option>
+                            <option value="布料">布料 Fabric</option>
+                            <option value="皮革">皮革 Leather</option>
+                            <option value="塑膠">塑膠 Plastic</option>
+                            <option value="橡膠">橡膠 Rubber</option>
+                            <option value="絲綢">絲綢 Silk</option>
+                            <option value="毛料">毛料 Wool</option>
+                            <option value="混凝土">混凝土 Concrete</option>
+                            <option value="大理石">大理石 Marble</option>
+                            <option value="紙質">紙質 Paper</option>
+                            <option value="水晶">水晶 Crystal</option>
+                            <option value="冰霜">冰霜 Frosted</option>
+                            <option value="絨毛">絨毛 Velvet</option>
+                            <option value="蠟質">蠟質 Wax</option>
+                            <option value="琺瑯">琺瑯 Enamel</option>
+                            <option value="碳纖維">碳纖維 Carbon Fiber</option>
+                            <option value="液態">液態 Liquid</option>
+                            <option value="煙霧">煙霧 Smoke</option>
+                            <option value="光澤">光澤 Glossy</option>
+                            <option value="啞光">啞光 Flat</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">🌈 色彩配置</div>
+
+                    <div class="form-group">
+                        <label for="colorScheme">【預設配色方案】Color Scheme</label>
+                        <select id="colorScheme" onchange="applyColorScheme()">
+                            <option value="">請選擇配色方案（或自訂）</option>
+                            <option value="霧藍+焦糖金">霧藍 + 焦糖金</option>
+                            <option value="黑金">黑金（高級感）</option>
+                            <option value="奶油白+淡粉">奶油白 + 淡粉</option>
+                            <option value="森林綠+原木色">森林綠 + 原木色</option>
+                            <option value="深藍+白金">深藍 + 白金</option>
+                            <option value="日落橘紅">日落橘紅</option>
+                            <option value="北歐灰階">北歐灰階</option>
+                            <option value="馬卡龍配色">馬卡龍配色</option>
+                            <option value="賽博紫粉">賽博紫粉</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color">【自訂顏色主調】Main Color</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorPicker" value="#3B5998">
+                            <input type="text" id="color" placeholder="例如：森藍、奶油白、黑金">
+                        </div>
+                        <div class="hint">可使用預設配色方案或自訂顏色</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Character & Scene -->
+            <div id="tab-character" class="tab-content">
+                <div class="form-section">
+                    <div class="section-title">👤 人物設定</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="characterGender">性別/年齡</label>
+                            <input type="text" id="characterGender" placeholder="例如：年輕女性、中年男性、小孩">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="characterHair">髮型/服裝</label>
+                            <input type="text" id="characterHair" placeholder="例如：長捲髮、西裝、休閒服">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="characterExpression">表情/動作</label>
+                            <input type="text" id="characterExpression" placeholder="例如：微笑、跳躍、思考">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="characterCount">角色數量</label>
+                            <input type="number" id="characterCount" min="1" max="10" placeholder="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="characterConsistency">
+                            <label for="characterConsistency">保持人物一致性（固定髮型、服裝等特徵）</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="characterInteraction">角色互動說明</label>
+                        <textarea id="characterInteraction" placeholder="例如：兩人面對面交談、保持2公尺距離、眼神交流"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">🌍 場景設定</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="environment">環境類型</label>
+                            <select id="environment">
+                                <option value="">請選擇環境</option>
+                                <option value="室內">室內 Indoor</option>
+                                <option value="室外">室外 Outdoor</option>
+                                <option value="自然環境">自然環境 Nature</option>
+                                <option value="城市">城市 Urban</option>
+                                <option value="太空">太空 Space</option>
+                                <option value="水下">水下 Underwater</option>
+                                <option value="抽象空間">抽象空間 Abstract</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weather">天氣/時間</label>
+                            <select id="weather">
+                                <option value="">請選擇天氣/時間</option>
+                                <option value="晴天">晴天 Sunny</option>
+                                <option value="陰天">陰天 Cloudy</option>
+                                <option value="雨天">雨天 Rainy</option>
+                                <option value="雪天">雪天 Snowy</option>
+                                <option value="霧天">霧天 Foggy</option>
+                                <option value="黎明">黎明 Dawn</option>
+                                <option value="黃昏">黃昏 Dusk</option>
+                                <option value="夜晚">夜晚 Night</option>
+                                <option value="正午">正午 Noon</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="background">背景風格</label>
+                        <select id="background">
+                            <option value="">請選擇背景風格</option>
+                            <option value="乾淨簡約">乾淨簡約 Clean & Simple</option>
+                            <option value="模糊背景">模糊背景 Bokeh</option>
+                            <option value="複雜細節">複雜細節 Detailed</option>
+                            <option value="純色背景">純色背景 Solid Color</option>
+                            <option value="漸層背景">漸層背景 Gradient</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sceneElements">場景元素補充</label>
+                        <textarea id="sceneElements" placeholder="例如：加入真實資料（教學用圖表、統計數據）、特定道具、環境氛圍等"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">🎬 敘事效果</div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="cinematicEffect">
+                            <label for="cinematicEffect">加入電影感效果</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="narrative">敘事描述</label>
+                        <textarea id="narrative" placeholder="例如：描述動作、情緒反應、環境變化、故事情節"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Advanced Options -->
+            <div id="tab-advanced" class="tab-content">
+                <div class="form-section">
+                    <div class="section-title">🎯 用途設定</div>
+
+                    <div class="form-group">
+                        <label for="purpose">【用途】Purpose</label>
+                        <select id="purpose">
+                            <option value="">請選擇用途</option>
+                            <option value="製作漫畫">製作漫畫 Comic Creation</option>
+                            <option value="故事繪本">故事繪本 Storybook</option>
+                            <option value="教學圖表">教學圖表 Educational Chart</option>
+                            <option value="簡報">簡報 Presentation</option>
+                            <option value="海報">海報 Poster</option>
+                            <option value="社群媒體">社群媒體 Social Media</option>
+                            <option value="廣告設計">廣告設計 Advertisement</option>
+                            <option value="網頁設計">網頁設計 Web Design</option>
+                            <option value="印刷品">印刷品 Print</option>
+                            <option value="產品包裝">產品包裝 Packaging</option>
+                            <option value="書籍封面">書籍封面 Book Cover</option>
+                            <option value="概念藝術">概念藝術 Concept Art</option>
+                            <option value="遊戲素材">遊戲素材 Game Asset</option>
+                            <option value="影片縮圖">影片縮圖 Thumbnail</option>
+                            <option value="桌布壁紙">桌布壁紙 Wallpaper</option>
+                            <option value="16K高解析度">16K 超高解析度輸出</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">🏢 品牌設定</div>
+
+                    <div class="form-group">
+                        <label for="brandColor">品牌色彩</label>
+                        <input type="text" id="brandColor" placeholder="例如：企業藍、品牌紅">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="logoStyle">Logo 風格要求</label>
+                        <select id="logoStyle">
+                            <option value="">無特定要求</option>
+                            <option value="線條Logo">線條 Logo</option>
+                            <option value="幾何Logo">幾何 Logo</option>
+                            <option value="簡約Logo">簡約 Logo</option>
+                            <option value="文字Logo">文字 Logo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">✨ 特殊效果</div>
+
+                    <div class="form-group">
+                        <label for="specialEffects">特殊效果</label>
+                        <select id="specialEffects">
+                            <option value="">無特殊效果</option>
+                            <option value="粒子效果">粒子效果 Particle Effects</option>
+                            <option value="光暈效果">光暈效果 Glow</option>
+                            <option value="動態模糊">動態模糊 Motion Blur</option>
+                            <option value="景深控制">景深控制 Depth of Field</option>
+                            <option value="色彩分離">色彩分離 Chromatic Aberration</option>
+                            <option value="雜訊顆粒">雜訊顆粒 Film Grain</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">🔧 編輯微調</div>
+
+                    <div class="form-group">
+                        <label for="backgroundEdit">背景處理</label>
+                        <select id="backgroundEdit">
+                            <option value="">無需處理</option>
+                            <option value="背景淨化">背景淨化 Clean Background</option>
+                            <option value="背景柔化">背景柔化 Soft Background</option>
+                            <option value="背景替換">背景替換 Replace Background</option>
+                            <option value="去除背景">去除背景 Remove Background</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lightAdjust">光線微調</label>
+                        <select id="lightAdjust">
+                            <option value="">無需調整</option>
+                            <option value="增強光線">增強光線 Enhance Light</option>
+                            <option value="柔化光線">柔化光線 Soften Light</option>
+                            <option value="調整對比">調整對比 Adjust Contrast</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">📝 細節補充</div>
+
+                    <div class="form-group">
+                        <label for="details">其他細節補充</label>
+                        <textarea id="details" placeholder="任何其他想要補充的細節、要求或說明"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="generate-btn" onclick="generatePrompt()">✨ 生成專業提示詞</button>
+        </form>
+
+        <div id="outputContainer" class="output-container">
+            <div class="output-label">🎨 生成的專業提示詞：</div>
+            <div id="outputText" class="output-text"></div>
+            <button class="copy-btn" onclick="copyToClipboard()">📋 複製提示詞</button>
+        </div>
+    </div>
+
+    <script>
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Color Scheme Application
+        function applyColorScheme() {
+            const scheme = document.getElementById('colorScheme').value;
+            const colorInput = document.getElementById('color');
+
+            if (scheme) {
+                colorInput.value = scheme;
+            }
+        }
+
+        // Color Picker Sync
+        document.getElementById('colorPicker').addEventListener('input', function (e) {
+            const colorInput = document.getElementById('color');
+            if (!colorInput.value) {
+                colorInput.value = e.target.value;
+            }
+        });
+
+        // Generate Prompt
+        function generatePrompt() {
+            // Get all values
+            const subject = document.getElementById('subject').value.trim();
+
+            // Validate required field
+            if (!subject) {
+                alert('請至少輸入【主題】！');
+                document.getElementById('subject').focus();
+                switchTab('basics');
+                document.querySelector('.tab-btn').classList.add('active');
+                return;
+            }
+
+            // Build prompt sections
+            let prompt = '';
+            let sections = [];
+
+            // === SUBJECT (Required) ===
+            sections.push(`📌 主題：${subject}`);
+
+            // === BASICS TAB ===
+            const composition = document.getElementById('composition').value;
+            const ratio = document.getElementById('ratio').value;
+            const lens = document.getElementById('lens').value;
+            const lighting = document.getElementById('lighting').value;
+            const resolution = document.getElementById('resolution').value;
+
+            let basicsSection = [];
+            if (composition) basicsSection.push(`構圖：${composition}`);
+            if (lens) basicsSection.push(`鏡頭：${lens}`);
+            if (lighting) basicsSection.push(`光線：${lighting}`);
+            if (ratio) basicsSection.push(`比例：${ratio}`);
+            if (resolution) basicsSection.push(`解析度：${resolution}`);
+
+            if (basicsSection.length > 0) {
+                sections.push('\n🎬 基礎設定\n' + basicsSection.join('、'));
+            }
+
+            // === STYLE TAB ===
+            const style = document.getElementById('style').value;
+            const atmosphere = document.getElementById('atmosphere').value;
+            const texture = document.getElementById('texture').value;
+            const colorScheme = document.getElementById('colorScheme').value;
+            const color = document.getElementById('color').value.trim();
+
+            let styleSection = [];
+            if (style) styleSection.push(`風格：${style}`);
+            if (atmosphere) styleSection.push(`氛圍：${atmosphere}`);
+            if (texture) styleSection.push(`材質：${texture}`);
+            if (colorScheme || color) {
+                const colorValue = colorScheme || color;
+                styleSection.push(`色彩：${colorValue}`);
+            }
+
+            if (styleSection.length > 0) {
+                sections.push('\n🎨 風格質感\n' + styleSection.join('、'));
+            }
+
+            // === CHARACTER & SCENE TAB ===
+            const characterGender = document.getElementById('characterGender').value.trim();
+            const characterHair = document.getElementById('characterHair').value.trim();
+            const characterExpression = document.getElementById('characterExpression').value.trim();
+            const characterCount = document.getElementById('characterCount').value;
+            const characterConsistency = document.getElementById('characterConsistency').checked;
+            const characterInteraction = document.getElementById('characterInteraction').value.trim();
+            const environment = document.getElementById('environment').value;
+            const weather = document.getElementById('weather').value;
+            const background = document.getElementById('background').value;
+            const sceneElements = document.getElementById('sceneElements').value.trim();
+            const cinematicEffect = document.getElementById('cinematicEffect').checked;
+            const narrative = document.getElementById('narrative').value.trim();
+
+            let characterSection = [];
+            if (characterGender) characterSection.push(`角色：${characterGender}`);
+            if (characterHair) characterSection.push(characterHair);
+            if (characterExpression) characterSection.push(`動作表情：${characterExpression}`);
+            if (characterCount) characterSection.push(`角色數量：${characterCount}`);
+            if (characterConsistency) characterSection.push('保持角色一致性');
+            if (characterInteraction) characterSection.push(`互動：${characterInteraction}`);
+
+            if (characterSection.length > 0) {
+                sections.push('\n👥 角色設定\n' + characterSection.join('、'));
+            }
+
+            let sceneSection = [];
+            if (environment) sceneSection.push(`環境：${environment}`);
+            if (weather) sceneSection.push(`天氣/時間：${weather}`);
+            if (background) sceneSection.push(`背景：${background}`);
+            if (sceneElements) sceneSection.push(sceneElements);
+            if (cinematicEffect) sceneSection.push('加入電影感');
+            if (narrative) sceneSection.push(`敘事：${narrative}`);
+
+            if (sceneSection.length > 0) {
+                sections.push('\n🌍 場景設定\n' + sceneSection.join('、'));
+            }
+
+            // === ADVANCED TAB ===
+            const purpose = document.getElementById('purpose').value;
+            const brandColor = document.getElementById('brandColor').value.trim();
+            const logoStyle = document.getElementById('logoStyle').value;
+            const specialEffects = document.getElementById('specialEffects').value;
+            const backgroundEdit = document.getElementById('backgroundEdit').value;
+            const lightAdjust = document.getElementById('lightAdjust').value;
+            const details = document.getElementById('details').value.trim();
+
+            let advancedSection = [];
+            if (purpose) advancedSection.push(`用途：${purpose}`);
+            if (brandColor) advancedSection.push(`品牌色：${brandColor}`);
+            if (logoStyle) advancedSection.push(`Logo風格：${logoStyle}`);
+            if (specialEffects) advancedSection.push(`特效：${specialEffects}`);
+            if (backgroundEdit) advancedSection.push(`背景處理：${backgroundEdit}`);
+            if (lightAdjust) advancedSection.push(`光線調整：${lightAdjust}`);
+            if (details) advancedSection.push(`補充：${details}`);
+
+            if (advancedSection.length > 0) {
+                sections.push('\n⚙️ 進階設定\n' + advancedSection.join('、'));
+            }
+
+            // Combine all sections
+            prompt = sections.join('\n');
+
+            // Add quality reminder
+            prompt += '\n\n✨ 專業品質要求\n請保持整體畫面自然、乾淨、專業、具備一致性';
+
+            // Display output
+            document.getElementById('outputText').textContent = prompt;
+            const outputContainer = document.getElementById('outputContainer');
+            outputContainer.classList.add('show');
+
+            // Smooth scroll to output
+            outputContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard() {
+            const outputText = document.getElementById('outputText').textContent;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(outputText).then(function () {
+                    showCopyFeedback();
+                }, function (err) {
+                    fallbackCopyTextToClipboard(outputText);
+                });
+            } else {
+                fallbackCopyTextToClipboard(outputText);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (err) {
+                alert('複製失敗，請手動複製');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        function showCopyFeedback() {
+            const copyBtn = document.querySelector('.copy-btn');
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = '✅ 已複製！';
+            copyBtn.style.background = '#28a745';
+            copyBtn.style.color = '#fff';
+            copyBtn.style.borderColor = '#28a745';
+
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+                copyBtn.style.background = '#fff';
+                copyBtn.style.color = '#667eea';
+                copyBtn.style.borderColor = '#667eea';
+            }, 2000);
+        }
+
+        // Prevent form submission on Enter
+        document.getElementById('promptForm').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+
+</html>
